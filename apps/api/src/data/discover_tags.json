@@ -1,0 +1,60 @@
+{
+  "_comment": "発見タブ UIタグマスター — PRD_discovery_feed_v1.md 準拠",
+  "_lastUpdated": "2026-03-23",
+  "_docs": {
+    "key": "feed_content.tags の overlaps() フィルタリングに使用する文字列。feed_channels.json の tags と完全一致させること。",
+    "visible": "trueの場合のみUIに表示する。minContentCount を満たすまで false のままにする。",
+    "minContentCount": "UIに表示するために必要な feed_content 件数の最低ライン（phase2_status='done' の行のみカウント）。",
+    "phase": "段階的公開のフェーズ番号。数字が小さいほど優先して表示する。"
+  },
+  "tags": [
+    {
+      "key": "毎日食べたい",
+      "label": "毎日食べたい",
+      "visible": true,
+      "minContentCount": 10,
+      "phase": 1,
+      "_note": "ケの軸アンカー。平日の夕食・家庭料理・時短。バズレシピ・にぎりっ娘・白ごはん.com・有賀薫・NHKが対応。"
+    },
+    {
+      "key": "ちょっと特別に",
+      "label": "ちょっと特別に",
+      "visible": true,
+      "minContentCount": 10,
+      "phase": 1,
+      "_note": "ハレの軸アンカー。週末・来客・手間をかける料理。8チャンネルが対応しコンテンツ量最多。"
+    },
+    {
+      "key": "未知の国の料理",
+      "label": "未知の国の料理",
+      "visible": true,
+      "minContentCount": 10,
+      "phase": 1,
+      "_note": "未知軸。異国の料理・珍しい食材。Koh Kentetsu・印度カリー子・Yuuka Chen・大使館シェフが対応。"
+    },
+    {
+      "key": "今が旬",
+      "label": "今が旬",
+      "visible": true,
+      "minContentCount": 8,
+      "phase": 1,
+      "_note": "季節軸。旬の食材を使ったレシピ。白ごはん.com・有賀薫・ひろさんキッチン・NHKが対応。"
+    },
+    {
+      "key": "さっぱりと",
+      "label": "さっぱりと",
+      "visible": false,
+      "minContentCount": 15,
+      "phase": 2,
+      "_note": "体調軸。コンテンツ量は十分だが、スイッチとしての強度がPhase1タグより低い。Phase2以降で追加検討。"
+    },
+    {
+      "key": "誰かに作りたい",
+      "label": "誰かに作りたい",
+      "visible": false,
+      "minContentCount": 15,
+      "phase": 3,
+      "_note": "関係性軸。現在2チャンネル・5件のみで薄い。チャンネル拡充後に復活候補。"
+    }
+  ]
+}

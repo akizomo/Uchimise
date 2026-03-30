@@ -49,7 +49,7 @@ export const WHITELIST_SOURCES: WhitelistSource[] = [
     priority: 'high',
     crawlPriority: toCrawlPriority('high'),
     patternCandidates: ['A', 'C'],
-    fixedTags: ['#今日の旬', '#ちゃんと覚えたい', '#和食', '#基本'],
+    fixedTags: ['今が旬', 'ちょっと特別に', '和食', '基本'],
     countryContext: 'JP',
     language: 'ja',
   },
@@ -64,7 +64,7 @@ export const WHITELIST_SOURCES: WhitelistSource[] = [
     patternCandidates: ['A', 'C'],
     countryContext: 'JP',
     language: 'ja',
-    fixedTags: ['#今日の旬', '#ちゃんと覚えたい', '#和食', '#旬'],
+    fixedTags: ['今が旬', 'ちょっと特別に', '和食', '旬'],
   },
   {
     id: 'kaorun_note',
@@ -77,7 +77,7 @@ export const WHITELIST_SOURCES: WhitelistSource[] = [
     patternCandidates: ['A'],
     countryContext: 'JP',
     language: 'ja',
-    fixedTags: ['#今日の旬', '#スープ', '#一汁'],
+    fixedTags: ['今が旬', 'スープ', '一汁'],
   },
   {
     id: 'nhk_kyounoryouri_site',
@@ -90,7 +90,7 @@ export const WHITELIST_SOURCES: WhitelistSource[] = [
     patternCandidates: ['A', 'C'],
     countryContext: 'JP',
     language: 'ja',
-    fixedTags: ['#今日の旬', '#ちゃんと覚えたい', '#和食', '#定番'],
+    fixedTags: ['今が旬', 'ちょっと特別に', '和食', '定番'],
   },
   {
     id: 'cococoro_youtube',
@@ -103,7 +103,7 @@ export const WHITELIST_SOURCES: WhitelistSource[] = [
     patternCandidates: ['C', 'E'],
     countryContext: 'JP',
     language: 'ja',
-    fixedTags: ['#ちゃんと覚えたい', '#技術', '#火入れ', '#本格'],
+    fixedTags: ['ちょっと特別に', '技術', '火入れ', '本格'],
   },
 
   // Pattern B
@@ -118,7 +118,7 @@ export const WHITELIST_SOURCES: WhitelistSource[] = [
     patternCandidates: ['B'],
     countryContext: 'JP',
     language: 'ja',
-    fixedTags: ['#知らない料理に挑戦', '#台湾料理', '#家庭料理'],
+    fixedTags: ['未知の国の料理', '台湾料理', '家庭料理'],
   },
   {
     id: 'yuuka_chen_instagram',
@@ -131,7 +131,7 @@ export const WHITELIST_SOURCES: WhitelistSource[] = [
     patternCandidates: ['B'],
     countryContext: 'JP',
     language: 'ja',
-    fixedTags: ['#知らない料理に挑戦', '#台湾料理', '#家庭料理'],
+    fixedTags: ['未知の国の料理', '台湾料理', '家庭料理'],
   },
   {
     id: 'yuuka_chen_nadia',
@@ -144,7 +144,7 @@ export const WHITELIST_SOURCES: WhitelistSource[] = [
     patternCandidates: ['B'],
     countryContext: 'JP',
     language: 'ja',
-    fixedTags: ['#知らない料理に挑戦', '#台湾料理', '#再現'],
+    fixedTags: ['未知の国の料理', '台湾料理', '再現'],
   },
   {
     id: 'indocurryko_youtube',
@@ -157,7 +157,7 @@ export const WHITELIST_SOURCES: WhitelistSource[] = [
     patternCandidates: ['B', 'C'],
     countryContext: 'JP',
     language: 'ja',
-    fixedTags: ['#知らない料理に挑戦', '#ちゃんと覚えたい', '#スパイス'],
+    fixedTags: ['未知の国の料理', 'ちょっと特別に', 'スパイス'],
   },
   {
     id: 'indocurryko_instagram',
@@ -170,7 +170,7 @@ export const WHITELIST_SOURCES: WhitelistSource[] = [
     patternCandidates: ['B', 'C'],
     countryContext: 'JP',
     language: 'ja',
-    fixedTags: ['#知らない料理に挑戦', '#ちゃんと覚えたい', '#スパイス', '#カレー'],
+    fixedTags: ['未知の国の料理', 'ちょっと特別に', 'スパイス', 'カレー'],
   },
   {
     id: 'indocurryko_web',
@@ -183,7 +183,7 @@ export const WHITELIST_SOURCES: WhitelistSource[] = [
     patternCandidates: ['B', 'C'],
     countryContext: 'JP',
     language: 'ja',
-    fixedTags: ['#スパイス', '#ビリヤニ', '#基礎'],
+    fixedTags: ['スパイス', 'ビリヤニ', '基礎'],
   },
   {
     id: 'amazing_embassy_youtube',
@@ -196,7 +196,7 @@ export const WHITELIST_SOURCES: WhitelistSource[] = [
     patternCandidates: ['B'],
     countryContext: 'JP',
     language: 'ja',
-    fixedTags: ['#知らない料理に挑戦', '#世界の料理', '#大使館レシピ'],
+    fixedTags: ['未知の国の料理', '世界の料理', '大使館レシピ'],
   },
   {
     id: 'amazing_embassy_instagram',
@@ -209,7 +209,7 @@ export const WHITELIST_SOURCES: WhitelistSource[] = [
     patternCandidates: ['B'],
     countryContext: 'JP',
     language: 'ja',
-    fixedTags: ['#知らない料理に挑戦', '#世界の料理', '#大使館レシピ'],
+    fixedTags: ['未知の国の料理', '世界の料理', '大使館レシピ'],
   },
 
   // Pattern D
@@ -224,7 +224,7 @@ export const WHITELIST_SOURCES: WhitelistSource[] = [
     patternCandidates: ['D'],
     countryContext: 'JP',
     language: 'ja',
-    fixedTags: ['#疲れた帰りに', '#時短', '#実用', '#平日ごはん'],
+    fixedTags: ['毎日食べたい', '時短', '実用', '平日ごはん'],
   },
   {
     id: 'ryuji_buzz_instagram',
@@ -237,7 +237,7 @@ export const WHITELIST_SOURCES: WhitelistSource[] = [
     patternCandidates: ['D'],
     countryContext: 'JP',
     language: 'ja',
-    fixedTags: ['#疲れた帰りに', '#時短', '#実用'],
+    fixedTags: ['毎日食べたい', '時短', '実用'],
   },
   {
     id: 'nigiricco_youtube',
@@ -250,7 +250,7 @@ export const WHITELIST_SOURCES: WhitelistSource[] = [
     patternCandidates: ['D'],
     countryContext: 'JP',
     language: 'ja',
-    fixedTags: ['#疲れた帰りに', '#お弁当のおかず', '#弁当', '#作り置き'],
+    fixedTags: ['毎日食べたい', 'お弁当のおかず', '弁当', '作り置き'],
   },
   {
     id: 'nigiricco_web',
@@ -263,7 +263,7 @@ export const WHITELIST_SOURCES: WhitelistSource[] = [
     patternCandidates: ['D'],
     countryContext: 'JP',
     language: 'ja',
-    fixedTags: ['#お弁当のおかず', '#弁当', '#時短'],
+    fixedTags: ['お弁当のおかず', '弁当', '時短'],
   },
   {
     id: 'mami_instagram',
@@ -276,7 +276,7 @@ export const WHITELIST_SOURCES: WhitelistSource[] = [
     patternCandidates: ['D'],
     countryContext: 'JP',
     language: 'ja',
-    fixedTags: ['#疲れた帰りに', '#時短', '#ラクうま'],
+    fixedTags: ['毎日食べたい', '時短', 'ラクうま'],
   },
   {
     id: 'rinaty_instagram',
@@ -289,7 +289,7 @@ export const WHITELIST_SOURCES: WhitelistSource[] = [
     patternCandidates: ['D'],
     countryContext: 'JP',
     language: 'ja',
-    fixedTags: ['#疲れた帰りに', '#節約', '#献立', '#買い出し'],
+    fixedTags: ['毎日食べたい', '節約', '献立', '買い出し'],
   },
 
   // Pattern E
@@ -304,7 +304,7 @@ export const WHITELIST_SOURCES: WhitelistSource[] = [
     patternCandidates: ['E', 'A'],
     countryContext: 'JP',
     language: 'ja',
-    fixedTags: ['#誰かに作る', '#週末のゆっくり朝ごはん', '#おやつ', '#パン'],
+    fixedTags: ['ちょっと特別に', '週末のゆっくり朝ごはん', 'おやつ', 'パン'],
   },
   {
     id: 'haru_an_instagram',
@@ -317,7 +317,7 @@ export const WHITELIST_SOURCES: WhitelistSource[] = [
     patternCandidates: ['E', 'A'],
     countryContext: 'JP',
     language: 'ja',
-    fixedTags: ['#誰かに作る', '#週末のゆっくり朝ごはん', '#おやつ'],
+    fixedTags: ['ちょっと特別に', '週末のゆっくり朝ごはん', 'おやつ'],
   },
 ];
 

@@ -8,6 +8,7 @@ export interface FeedItem {
   sourceType: 'youtube' | 'instagram';
   creatorName: string;
   thumbnailUrl: string;
+  cookTimeMinutes: number | null;
   tags: string[];
   publishedAt: string;
   similarityScore?: number;
@@ -55,6 +56,7 @@ export function mapRow(row: Record<string, unknown>): FeedItem {
     sourceType: row.source_type as 'youtube' | 'instagram',
     creatorName: (row.creator_name as string) ?? '',
     thumbnailUrl: (row.thumbnail_url as string) ?? '',
+    cookTimeMinutes: (row.cook_time_minutes as number | null) ?? null,
     tags: (row.tags as string[]) ?? [],
     publishedAt: row.published_at as string,
   };
@@ -63,6 +65,16 @@ export function mapRow(row: Record<string, unknown>): FeedItem {
 export async function searchFeed(options: SearchFeedOptions): Promise<FeedItem[]> {
   const { userId, tags, limit = 20, cursor } = options;
   const supabase = createAdminClient();
+
+  // 既保存URLを先に取得
+  const { data: savedRecipes } = await supabase
+    .from('recipes')
+    .select('source_url')
+    .eq('user_id', userId)
+    .not('source_url', 'is', null);
+  const savedUrlSet = new Set(
+    (savedRecipes ?? []).map((r) => r.source_url as string).filter(Boolean)
+  );
 
   // Check how many saved recipes the user has
   const { count: savedCount } = await supabase
@@ -90,7 +102,8 @@ export async function searchFeed(options: SearchFeedOptions): Promise<FeedItem[]
       });
 
       if (!error && data) {
-        return (data as Record<string, unknown>[]).map(mapRow);
+        const results = (data as Record<string, unknown>[]).map(mapRow);
+        return results.filter((item) => !savedUrlSet.has(item.sourceUrl));
       }
       // On RPC error, fall through to chronological
     }
@@ -100,6 +113,7 @@ export async function searchFeed(options: SearchFeedOptions): Promise<FeedItem[]
   let query = supabase
     .from('feed_content')
     .select('*')
+    .eq('phase2_status', 'done')
     .order('published_at', { ascending: false })
     .limit(limit);
 
@@ -117,5 +131,6 @@ export async function searchFeed(options: SearchFeedOptions): Promise<FeedItem[]
     throw new Error(`Feed query failed: ${error.message}`);
   }
 
-  return (data ?? []).map((row) => mapRow(row as Record<string, unknown>));
+  const results = (data ?? []).map((row) => mapRow(row as Record<string, unknown>));
+  return results.filter((item) => !savedUrlSet.has(item.sourceUrl));
 }

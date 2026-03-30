@@ -28,11 +28,32 @@ function AuthGuard() {
 
   useEffect(() => {
     if (isLoading) return;
+
     const inAuthGroup = segments[0] === '(auth)';
-    if (!session && !inAuthGroup) {
-      router.replace('/(auth)/sign-in');
-    } else if (session && inAuthGroup) {
-      router.replace('/(tabs)/discover');
+    const inOnboardingGroup = segments[0] === '(onboarding)';
+    const inTabsGroup = segments[0] === '(tabs)';
+
+    if (!session) {
+      // 未ログイン → サインイン画面へ
+      if (!inAuthGroup) {
+        router.replace('/(auth)/sign-in');
+      }
+      return;
+    }
+
+    // ログイン済み
+    const onboardingCompleted = session.user.user_metadata?.onboarding_completed === true;
+
+    if (!onboardingCompleted) {
+      // オンボーディング未完了 → ジャンル選択へ
+      if (!inOnboardingGroup) {
+        router.replace('/(onboarding)/genres');
+      }
+    } else {
+      // オンボーディング完了済み → タブへ
+      if (inAuthGroup || inOnboardingGroup) {
+        router.replace('/(tabs)/discover');
+      }
     }
   }, [session, isLoading, segments, router]);
 
@@ -124,6 +145,7 @@ export default function RootLayout() {
         <DeepLinkHandler />
         <Stack screenOptions={{ headerShown: false }}>
           <Stack.Screen name="(auth)" />
+          <Stack.Screen name="(onboarding)" />
           <Stack.Screen name="(tabs)" />
           <Stack.Screen name="(modal)" options={{ presentation: 'modal' }} />
           <Stack.Screen name="recipe/[id]" options={{ presentation: 'card' }} />

@@ -63,6 +63,72 @@ mealPlansRoute.post('/', zValidator('json', createMealPlanSchema), async (c) => 
   return c.json({ success: true, data }, 201);
 });
 
+// GET /api/meal-plans/suggestion — 今日のおすすめレシピを1件返す
+mealPlansRoute.get('/suggestion', async (c) => {
+  const userId = c.get('userId') as string;
+  const supabase = createAdminClient();
+
+  // ユーザーの全レシピを取得
+  const { data: recipes } = await supabase
+    .from('recipes')
+    .select('id, title, thumbnail_url, cook_time_minutes')
+    .eq('user_id', userId)
+    .order('created_at', { ascending: false });
+
+  if (!recipes?.length) {
+    return c.json({ success: true, data: null });
+  }
+
+  // レシピごとの最終調理日を取得
+  const { data: records } = await supabase
+    .from('cooking_records')
+    .select('recipe_id, cooked_at')
+    .eq('user_id', userId)
+    .order('cooked_at', { ascending: false });
+
+  const lastCookedMap = new Map<string, string>();
+  for (const rec of records ?? []) {
+    if (!lastCookedMap.has(rec.recipe_id)) {
+      lastCookedMap.set(rec.recipe_id, rec.cooked_at);
+    }
+  }
+
+  // 未調理 → 最終調理日が古い順にソート
+  const sorted = [...recipes].sort((a, b) => {
+    const aDate = lastCookedMap.get(a.id);
+    const bDate = lastCookedMap.get(b.id);
+    if (!aDate && !bDate) return 0;
+    if (!aDate) return -1;
+    if (!bDate) return 1;
+    return aDate < bDate ? -1 : 1;
+  });
+
+  const pick = sorted[0];
+  const lastCookedAt = lastCookedMap.get(pick.id) ?? null;
+
+  // コピータイプを決定
+  const now = new Date();
+  const hour = now.getHours();
+  const dayOfWeek = now.getDay(); // 0=日, 6=土
+  const isWeekend = dayOfWeek === 0 || dayOfWeek === 6;
+
+  let copyType: 'interval' | 'uncooked' | 'weekend' | 'time_of_day';
+  if (!lastCookedAt) {
+    copyType = 'uncooked';
+  } else {
+    const daysSince = (Date.now() - new Date(lastCookedAt).getTime()) / (1000 * 60 * 60 * 24);
+    if (isWeekend && hour >= 17) {
+      copyType = 'weekend';
+    } else if (daysSince >= 14) {
+      copyType = 'interval';
+    } else {
+      copyType = 'time_of_day';
+    }
+  }
+
+  return c.json({ success: true, data: { recipe: pick, copyType, lastCookedAt } });
+});
+
 // DELETE /api/meal-plans/:id
 mealPlansRoute.delete('/:id', async (c) => {
   const userId = c.get('userId') as string;

@@ -118,3 +118,37 @@ export async function enqueuePhase2(data: Phase2JobData): Promise<void> {
     console.error('[Phase2] direct run failed:', err);
   });
 }
+
+// --- Feed Phase 2 Queue ---
+export interface FeedPhase2JobData {
+  feedContentId: string;
+  sourceUrl: string;
+  title: string;
+}
+
+export const feedPhase2Queue: Queue<FeedPhase2JobData> | null = isQueueEnabled()
+  ? new Queue<FeedPhase2JobData>('feedPhase2', {
+      connection: { host: redisUrl },
+      defaultJobOptions: {
+        attempts: 3,
+        backoff: { type: 'exponential', delay: 3_600_000 }, // 1時間リトライ
+        removeOnComplete: 200,
+        removeOnFail: 100,
+      },
+    })
+  : null;
+
+export async function enqueueFeedPhase2(data: FeedPhase2JobData): Promise<void> {
+  if (feedPhase2Queue) {
+    await feedPhase2Queue.add('process', data, {
+      jobId: `feedPhase2:${data.feedContentId}`,
+    });
+  } else {
+    // Redis未設定時はインプロセス実行
+    import('./feedPhase2Worker').then(({ runFeedPhase2Directly }) => {
+      runFeedPhase2Directly(data).catch((err: unknown) => {
+        console.error('[FeedPhase2] direct run failed:', err);
+      });
+    }).catch(() => {});
+  }
+}

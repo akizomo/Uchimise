@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { SafeAreaView, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 
-import { colors, spacing, textStyle } from '@uchimise/tokens';
+import { colors, spacing } from '@uchimise/tokens';
 import {
   ActivityIndicator,
   AppBar,
@@ -10,14 +10,12 @@ import {
   Button,
   EmptyState,
   IconButton,
-  RecipeCard,
   TextInput,
   useScrollHeader,
   useTheme,
 } from '@uchimise/ui';
 
 import { useCollections, useCreateCollection, useDeleteCollection } from '../../src/hooks/useCollections';
-import { useRecipes } from '../../src/hooks/useRecipes';
 import { CollectionCard } from '../../src/components/plan/CollectionCard';
 import { useRouter } from 'expo-router';
 
@@ -25,7 +23,6 @@ export default function CollectionsScreen() {
   const theme = useTheme();
   const router = useRouter();
   const { data: collections, isLoading } = useCollections();
-  const { data: recipes } = useRecipes();
   const createCollection = useCreateCollection();
   const deleteCollection = useDeleteCollection();
 
@@ -54,12 +51,16 @@ export default function CollectionsScreen() {
     deleteCollection.mutate(id);
   };
 
-  const hasRecipes = (recipes?.length ?? 0) > 0;
-  const isEmpty = !isLoading && (!collections || collections.length === 0) && !hasRecipes;
+  const isEmpty = !isLoading && (!collections || collections.length === 0);
 
   return (
     <SafeAreaView style={[styles.container, { backgroundColor: theme.bgPage }]}>
-      <AppBar title="コレクション" variant="large" scrollY={scrollY} />
+      <AppBar
+        title="棚"
+        variant="large"
+        backAction={() => router.back()}
+        scrollY={scrollY}
+      />
 
       <ScrollView
         onScroll={onScroll}
@@ -82,37 +83,13 @@ export default function CollectionsScreen() {
           />
         ) : (
           <View style={styles.list}>
-            {/* すべての保存済みレシピ */}
-            {hasRecipes && (
-              <>
-                <Text style={[textStyle.titleSm, { color: theme.labelSecondary }]}>
-                  すべてのレシピ
-                </Text>
-                {recipes!.map((recipe) => (
-                  <RecipeCard
-                    key={recipe.id}
-                    title={recipe.title}
-                    creatorName={recipe.creator_name ?? ''}
-                    cookTimeMinutes={recipe.cook_time_minutes ?? undefined}
-                    sourceType={recipe.source_type}
-                    isSaved
-                    onPress={() => router.push(`/recipe/${recipe.id}`)}
-                  />
-                ))}
-                {collections && collections.length > 0 && (
-                  <Text style={[textStyle.titleSm, { color: theme.labelSecondary, marginTop: spacing.md }]}>
-                    コレクション
-                  </Text>
-                )}
-              </>
-            )}
             {collections?.map((collection) => (
               <CollectionCard
                 key={collection.id}
                 name={collection.name}
                 recipeCount={collection.recipe_count}
                 onPress={() => handleOpenDetail(collection.id)}
-                onDelete={() => handleDelete(collection.id)}
+                onDelete={collection.is_auto ? undefined : () => handleDelete(collection.id)}
               />
             ))}
           </View>

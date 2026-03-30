@@ -55,6 +55,7 @@ apps/api/src/
 - feed_channels.json の `channelId` が null のエントリは `channels.list?forHandle=` で解決してから処理する
 - 重複排除: `source_url` に UNIQUE 制約があるため、upsert は `ON CONFLICT (source_url) DO NOTHING`
 - タグ: `feed_channels.json` の `tags` を固定タグとして使用する（動画タイトルからの自動生成は後フェーズ）
+- 言語: `feed_channels.json` の `lang: "en"` チャンネルは英語キャプションから材料・手順を抽出するが、**UIに表示するすべてのテキスト（title・材料・手順）は日本語で出力する**。Phase2のLLMプロンプトに `"Output in Japanese regardless of the input language."` を明示する
 - Instagram は現時点でスタブ実装でよい（`instagramIngester.ts` は関数シグネチャのみ）
 - エラー処理: 1チャンネルの失敗が他チャンネルの処理を止めないこと（try/catch per channel）
 - ログ: `console.error` ではなく `console.warn` / `console.error` を用途に応じて使い分ける

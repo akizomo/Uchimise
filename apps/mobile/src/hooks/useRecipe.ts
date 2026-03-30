@@ -24,6 +24,8 @@ export interface RecipeDetail {
     text: string;
     /** Phase 2 で検出された加熱・待機時間（秒）。なければ null */
     timer_seconds?: number | null;
+    /** YouTube チャプターと対応する動画タイムスタンプ（秒）。なければ null */
+    video_timestamp_seconds?: number | null;
   }>;
   tags: string[];
 }

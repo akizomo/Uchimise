@@ -35,8 +35,8 @@ feedRoute.get('/', zValidator('query', feedQuerySchema), async (c) => {
 
     const items = diversifyFeed(candidates, {
       limit,
-      requirePatternB: true,
-      mix: { A: 0.2, B: 0.2, C: 0.15, D: 0.3, E: 0.15 },
+      requireDiscovery: true,
+      mix: { everyday: 0.40, discovery: 0.25, special: 0.20, seasonal: 0.15 },
     });
     const nextCursor = items.length === limit ? items[items.length - 1]?.publishedAt : null;
 

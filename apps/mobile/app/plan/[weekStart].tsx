@@ -289,7 +289,7 @@ export default function WeekPlanScreen() {
       <AppBar
         title="献立"
         variant="centerAligned"
-        leadingIcon={{ label: '戻る', onPress: () => router.back() }}
+        backAction={() => router.back()}
       />
 
       <WeekNav
@@ -355,7 +355,7 @@ const styles = StyleSheet.create({
     padding: spacing.xs,
   },
   weekNavLabel: {
-    ...textStyle.labelMd,
+    ...textStyle.label,
   },
 
   segmentWrapper: {
@@ -404,7 +404,7 @@ const styles = StyleSheet.create({
   slotBadge: {
     width: 24,
     height: 24,
-    borderRadius: radius.xs,
+    borderRadius: radius.sm,
     alignItems: 'center',
     justifyContent: 'center',
     flexShrink: 0,

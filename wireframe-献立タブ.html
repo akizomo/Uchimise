@@ -1,0 +1,820 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>献立タブ — ワイヤフレーム v2</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: #EAE6E0;
+    font-family: -apple-system, 'Hiragino Sans', sans-serif;
+    display: flex;
+    gap: 48px;
+    padding: 48px 40px;
+    justify-content: center;
+    flex-wrap: wrap;
+    min-height: 100vh;
+  }
+
+  :root {
+    --cream:    #FAEEDA;
+    --ivory:    #F5F0E8;
+    --espresso: #2A1600;
+    --walnut:   #7A5C3E;
+    --mist:     #A89880;
+    --honey:    #FAC775;
+    --ochre:    #EF9F27;
+  }
+
+  /* ── Phone wrap ───────────────────────── */
+  .phone-wrap {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 20px;
+  }
+  .phone-label {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--walnut);
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+  }
+
+  /* ── Phone shell ──────────────────────── */
+  .phone {
+    width: 375px;
+    height: 812px;
+    background: var(--cream);
+    border-radius: 44px;
+    overflow: hidden;
+    box-shadow: 0 12px 48px rgba(0,0,0,0.2);
+    display: flex;
+    flex-direction: column;
+    position: relative;
+  }
+
+  /* ── Status bar ───────────────────────── */
+  .status-bar {
+    height: 44px;
+    background: var(--cream);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 28px;
+    flex-shrink: 0;
+  }
+  .status-time { font-size: 15px; font-weight: 600; color: var(--espresso); }
+  .status-icons { font-size: 12px; color: var(--espresso); }
+
+  /* ── AppBar ───────────────────────────── */
+  .app-bar {
+    background: var(--cream);
+    padding: 2px 20px 10px;
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    flex-shrink: 0;
+  }
+  .app-bar-title {
+    font-size: 28px;
+    font-weight: 700;
+    color: var(--espresso);
+    letter-spacing: -0.5px;
+  }
+  .app-bar-icon {
+    width: 32px; height: 32px;
+    border-radius: 16px;
+    background: var(--ivory);
+    border: 0.5px solid var(--honey);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 15px;
+    margin-bottom: 3px;
+  }
+
+  /* ── Segment ──────────────────────────── */
+  .segment-wrapper {
+    padding: 4px 20px 10px;
+    background: var(--cream);
+    flex-shrink: 0;
+  }
+  .segment {
+    display: flex;
+    border: 0.5px solid var(--honey);
+    border-radius: 8px;
+    overflow: hidden;
+  }
+  .seg-item {
+    flex: 1;
+    padding: 7px 0;
+    text-align: center;
+    font-size: 13px;
+    color: var(--walnut);
+    background: var(--cream);
+  }
+  .seg-item.active {
+    background: var(--espresso);
+    color: var(--cream);
+    font-weight: 600;
+  }
+
+  /* ── Scroll body ──────────────────────── */
+  .scroll-body {
+    flex: 1;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+    padding-bottom: 16px;
+  }
+
+  /* ── Section ──────────────────────────── */
+  .section {
+    padding: 18px 20px 0;
+  }
+  .section-header {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    margin-bottom: 12px;
+  }
+  .section-title {
+    font-size: 17px;
+    font-weight: 700;
+    color: var(--espresso);
+    letter-spacing: -0.2px;
+  }
+  .section-more {
+    font-size: 12px;
+    color: var(--mist);
+  }
+
+  /* ── 今日 section ─────────────────────── */
+
+  /* 献立なし — おすすめカード */
+  .today-suggest {
+    background: var(--ivory);
+    border: 0.5px solid var(--honey);
+    border-radius: 14px;
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .today-suggest-copy {
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--walnut);
+    line-height: 1.5;
+  }
+  .today-suggest-card {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .today-suggest-thumb {
+    width: 72px; height: 72px;
+    border-radius: 10px;
+    background: #DDD8CE;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 30px;
+    border: 0.5px solid var(--honey);
+  }
+  .today-suggest-info { flex: 1; }
+  .today-suggest-name {
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--espresso);
+    margin-bottom: 4px;
+    line-height: 1.3;
+  }
+  .today-suggest-meta {
+    font-size: 11px;
+    color: var(--mist);
+  }
+  .today-suggest-actions {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+  }
+  .today-suggest-cta {
+    flex: 1;
+    background: var(--espresso);
+    color: var(--cream);
+    font-size: 13px;
+    font-weight: 600;
+    padding: 10px 0;
+    border-radius: 10px;
+    text-align: center;
+  }
+  .today-suggest-skip {
+    font-size: 12px;
+    color: var(--mist);
+    padding: 10px 4px;
+    white-space: nowrap;
+  }
+
+  /* 献立あり */
+  .today-registered {
+    background: var(--espresso);
+    border-radius: 14px;
+    padding: 14px 16px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .today-thumb {
+    width: 60px; height: 60px;
+    border-radius: 8px;
+    background: rgba(255,255,255,0.1);
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 26px;
+  }
+  .today-info { flex: 1; }
+  .today-name {
+    font-size: 15px; font-weight: 600;
+    color: var(--cream);
+    margin-bottom: 3px;
+  }
+  .today-meta { font-size: 11px; color: var(--honey); opacity: 0.8; }
+  .today-cta {
+    background: var(--ochre);
+    color: var(--cream);
+    font-size: 12px; font-weight: 600;
+    padding: 7px 14px;
+    border-radius: 20px;
+    white-space: nowrap;
+  }
+
+  /* ── Horizontal scroll section ────────── */
+  .hscroll-track {
+    display: flex;
+    gap: 10px;
+    overflow-x: auto;
+    padding: 2px 20px 2px;
+    margin: 0 -20px;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+  }
+  .hscroll-track::-webkit-scrollbar { display: none; }
+
+  /* Recipe card (horizontal) */
+  .recipe-card {
+    flex-shrink: 0;
+    width: 136px;
+  }
+  .recipe-thumb {
+    width: 136px; height: 102px;
+    border-radius: 10px;
+    background: #DDD8CE;
+    margin-bottom: 7px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 32px;
+    position: relative;
+    overflow: hidden;
+    border: 0.5px solid var(--honey);
+  }
+  .recipe-thumb-img {
+    width: 100%; height: 100%;
+    object-fit: cover;
+    border-radius: 10px;
+  }
+  .recipe-name {
+    font-size: 13px; font-weight: 600;
+    color: var(--espresso);
+    line-height: 1.3;
+    margin-bottom: 3px;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+  .recipe-time {
+    font-size: 11px;
+    color: var(--mist);
+  }
+
+  /* add-to-plan badge (for "また作りたい") */
+  .recipe-badge {
+    position: absolute;
+    bottom: 6px; right: 6px;
+    background: rgba(42,22,0,0.65);
+    color: var(--cream);
+    font-size: 10px;
+    font-weight: 500;
+    padding: 3px 8px;
+    border-radius: 10px;
+  }
+
+  /* ── 棚をみる link ─────────────────────── */
+  .shelf-link {
+    margin: 20px 20px 0;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 13px 16px;
+    border: 0.5px solid var(--honey);
+    border-radius: 10px;
+  }
+  .shelf-link-label { font-size: 14px; color: var(--walnut); font-weight: 500; }
+  .shelf-link-arrow { font-size: 14px; color: var(--mist); }
+
+  /* ── Bottom nav ───────────────────────── */
+  .bottom-nav {
+    height: 82px;
+    background: var(--ivory);
+    border-top: 0.5px solid rgba(250,199,117,0.5);
+    display: flex;
+    align-items: flex-start;
+    padding-top: 10px;
+    flex-shrink: 0;
+  }
+  .nav-item {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 3px;
+  }
+  .nav-icon { font-size: 22px; }
+  .nav-label { font-size: 10px; color: rgba(122,92,62,0.4); }
+  .nav-item.active .nav-label { color: var(--ochre); font-weight: 600; }
+
+  /* ── 買い出しタブ ─────────────────────── */
+
+  /* 今日 / 今週 チップトグル */
+  .shopping-scope-wrapper {
+    padding: 10px 20px 4px;
+    flex-shrink: 0;
+    display: flex;
+    gap: 8px;
+  }
+  .scope-chip {
+    padding: 5px 14px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 500;
+    border: 0.5px solid var(--honey);
+    background: var(--cream);
+    color: var(--walnut);
+  }
+  .scope-chip.active {
+    background: var(--espresso);
+    color: var(--cream);
+    border-color: var(--espresso);
+    font-weight: 600;
+  }
+
+  .shopping-section { padding: 10px 20px 0; display: flex; flex-direction: column; gap: 8px; }
+
+  /* レシピ名ラベル（今週ビューで複数レシピを区切る） */
+  .shopping-recipe-label {
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--mist);
+    letter-spacing: 0.05em;
+    padding: 4px 2px 2px;
+  }
+
+  .shopping-item {
+    display: flex; align-items: center; gap: 10px;
+    padding: 11px 14px;
+    background: var(--ivory);
+    border: 0.5px solid var(--honey);
+    border-radius: 10px;
+  }
+  .shop-check {
+    width: 20px; height: 20px; border-radius: 10px;
+    border: 1.5px solid var(--honey); flex-shrink: 0;
+  }
+  .shop-name { font-size: 14px; color: var(--espresso); flex: 1; }
+  .shop-amount { font-size: 12px; color: var(--mist); }
+
+  /* ── Annotations ──────────────────────── */
+  .annotations {
+    width: 375px;
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+  }
+  .ann-group-title {
+    font-size: 10px;
+    font-weight: 700;
+    color: var(--mist);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    padding-bottom: 4px;
+    border-bottom: 0.5px solid var(--honey);
+    margin-bottom: 2px;
+    margin-top: 8px;
+  }
+  .annotation {
+    display: flex;
+    gap: 8px;
+    align-items: flex-start;
+  }
+  .ann-dot {
+    width: 6px; height: 6px;
+    border-radius: 3px;
+    background: var(--ochre);
+    flex-shrink: 0;
+    margin-top: 5px;
+  }
+  .ann-dot.gray { background: var(--mist); }
+  .ann-text { font-size: 12px; color: #4A3828; line-height: 1.6; }
+  .badge {
+    display: inline-block;
+    font-size: 9px; font-weight: 700;
+    padding: 1px 5px;
+    border-radius: 3px;
+    margin-left: 4px;
+    vertical-align: middle;
+    letter-spacing: 0.04em;
+  }
+  .badge.new { background: var(--ochre); color: white; }
+  .badge.changed { background: #888; color: white; }
+  .badge.tbd { background: var(--ivory); color: var(--walnut); border: 0.5px solid var(--honey); }
+
+  .divider { height: 32px; }
+</style>
+</head>
+<body>
+
+<!-- ═════════════════════════════════ State A: 今日の献立なし ═════ -->
+<div class="phone-wrap">
+  <div class="phone-label">State A — 今日の献立なし（夜）</div>
+  <div class="phone">
+    <div class="status-bar">
+      <span class="status-time">18:30</span>
+      <span class="status-icons">●●● 🔋</span>
+    </div>
+
+    <div class="app-bar">
+      <div class="app-bar-title">献立</div>
+      <div class="app-bar-icon">📅</div>
+    </div>
+
+    <div class="segment-wrapper">
+      <div class="segment">
+        <div class="seg-item active">レシピ</div>
+        <div class="seg-item">買い出し</div>
+      </div>
+    </div>
+
+    <div class="scroll-body">
+
+      <!-- 今日（おすすめ） -->
+      <div class="section">
+        <div class="section-header">
+          <div class="section-title">今日</div>
+        </div>
+        <div class="today-suggest">
+          <div class="today-suggest-copy">最近作っていなかった一品、いかがですか。</div>
+          <div class="today-suggest-card">
+            <div class="today-suggest-thumb">🍜</div>
+            <div class="today-suggest-info">
+              <div class="today-suggest-name">豚バラ白菜の中華炒め</div>
+              <div class="today-suggest-meta">25分 · 前回2週間前</div>
+            </div>
+          </div>
+          <div class="today-suggest-actions">
+            <div class="today-suggest-cta">献立に入れる</div>
+            <div class="today-suggest-skip">他のレシピをみる</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- また作りたい -->
+      <div class="section" style="margin-top: 22px;">
+        <div class="section-header">
+          <div class="section-title">また作りたい</div>
+          <div class="section-more">もっと見る</div>
+        </div>
+        <div class="hscroll-track">
+          <div class="recipe-card">
+            <div class="recipe-thumb">🍜
+              <div class="recipe-badge">献立に入れる</div>
+            </div>
+            <div class="recipe-name">豚バラ白菜の中華炒め</div>
+            <div class="recipe-time">25分</div>
+          </div>
+          <div class="recipe-card">
+            <div class="recipe-thumb">🥘
+              <div class="recipe-badge">献立に入れる</div>
+            </div>
+            <div class="recipe-name">麻婆豆腐</div>
+            <div class="recipe-time">20分</div>
+          </div>
+          <div class="recipe-card">
+            <div class="recipe-thumb">🍳
+              <div class="recipe-badge">献立に入れる</div>
+            </div>
+            <div class="recipe-name">卵とじ親子丼</div>
+            <div class="recipe-time">15分</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 最近棚に入れた -->
+      <div class="section" style="margin-top: 22px;">
+        <div class="section-header">
+          <div class="section-title">最近棚に入れた</div>
+          <div class="section-more">もっと見る</div>
+        </div>
+        <div class="hscroll-track">
+          <div class="recipe-card">
+            <div class="recipe-thumb">🫕
+              <div class="recipe-badge">献立に入れる</div>
+            </div>
+            <div class="recipe-name">ビーフシチュー</div>
+            <div class="recipe-time">60分</div>
+          </div>
+          <div class="recipe-card">
+            <div class="recipe-thumb">🍱
+              <div class="recipe-badge">献立に入れる</div>
+            </div>
+            <div class="recipe-name">鶏の照り焼き丼</div>
+            <div class="recipe-time">20分</div>
+          </div>
+          <div class="recipe-card">
+            <div class="recipe-thumb">🥗
+              <div class="recipe-badge">献立に入れる</div>
+            </div>
+            <div class="recipe-name">シーザーサラダ</div>
+            <div class="recipe-time">10分</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 棚をみる -->
+      <div class="shelf-link">
+        <span class="shelf-link-label">棚をみる</span>
+        <span class="shelf-link-arrow">→</span>
+      </div>
+
+    </div>
+
+    <div class="bottom-nav">
+      <div class="nav-item active"><div class="nav-icon">🍽</div><div class="nav-label">献立</div></div>
+      <div class="nav-item"><div class="nav-icon">🔍</div><div class="nav-label">発見</div></div>
+      <div class="nav-item"><div class="nav-icon">👤</div><div class="nav-label">自分</div></div>
+    </div>
+  </div>
+
+  <div class="annotations">
+    <div class="ann-group-title">セクション構成</div>
+    <div class="annotation">
+      <div class="ann-dot"></div>
+      <div class="ann-text"><strong>今日 — コピーの役割分担</strong><span class="badge changed">CHANGED</span> — コピーは「体験・文脈」を伝える。料理名はカードが担う。二つが重複しない設計。</div>
+    </div>
+    <div class="annotation">
+      <div class="ann-dot gray"></div>
+      <div class="ann-text"><strong>コピーのパターン例</strong><br>
+        「最近作っていなかった一品、いかがですか。」（間隔ベース）<br>
+        「今夜は少し手をかけた料理にしてみませんか。」（時間帯ベース）<br>
+        「週末の夜に、じっくり作れる一品はいかがですか。」（曜日ベース）<br>
+        「棚に眠ったままの料理、そろそろいかがですか。」（未調理ベース）
+      </div>
+    </div>
+    <div class="annotation">
+      <div class="ann-dot gray"></div>
+      <div class="ann-text"><strong>「献立に入れる」</strong>（Espresso・full幅）— タップで今日の献立に登録 → State Bの調理カードに即切り替わる。</div>
+    </div>
+    <div class="annotation">
+      <div class="ann-dot"></div>
+      <div class="ann-text"><strong>また作りたい / 最近棚に入れた</strong> — おすすめに納得しないときのセカンドチョイス群。横スクロール。</div>
+    </div>
+    <div class="annotation">
+      <div class="ann-dot gray"></div>
+      <div class="ann-text"><strong>おすすめのピックロジック</strong><span class="badge tbd">TBD</span> — 調理履歴の最終調理日が最も古いものが自然（＝間隔ベースのコピーと対応）。調理履歴ゼロなら「最近棚に入れた」先頭に fallback。</div>
+    </div>
+  </div>
+</div>
+
+
+<!-- ═════════════════════════════════ State B: 今日の献立あり ═════ -->
+<div class="phone-wrap">
+  <div class="phone-label">State B — 今日の献立あり</div>
+  <div class="phone">
+    <div class="status-bar">
+      <span class="status-time">18:30</span>
+      <span class="status-icons">●●● 🔋</span>
+    </div>
+
+    <div class="app-bar">
+      <div class="app-bar-title">献立</div>
+      <div class="app-bar-icon">📅</div>
+    </div>
+
+    <div class="segment-wrapper">
+      <div class="segment">
+        <div class="seg-item active">レシピ</div>
+        <div class="seg-item">買い出し</div>
+      </div>
+    </div>
+
+    <div class="scroll-body">
+
+      <!-- 今日（献立あり） -->
+      <div class="section">
+        <div class="section-header">
+          <div class="section-title">今日</div>
+        </div>
+        <div class="today-registered">
+          <div class="today-thumb">🍜</div>
+          <div class="today-info">
+            <div class="today-name">豚バラ白菜の中華炒め</div>
+            <div class="today-meta">25分 · 平日の夜ごはん</div>
+          </div>
+          <div class="today-cta">調理する</div>
+        </div>
+      </div>
+
+      <!-- また作りたい -->
+      <div class="section" style="margin-top: 22px;">
+        <div class="section-header">
+          <div class="section-title">また作りたい</div>
+          <div class="section-more">もっと見る</div>
+        </div>
+        <div class="hscroll-track">
+          <div class="recipe-card">
+            <div class="recipe-thumb">🥘
+              <div class="recipe-badge">献立に入れる</div>
+            </div>
+            <div class="recipe-name">麻婆豆腐</div>
+            <div class="recipe-time">20分</div>
+          </div>
+          <div class="recipe-card">
+            <div class="recipe-thumb">🍳
+              <div class="recipe-badge">献立に入れる</div>
+            </div>
+            <div class="recipe-name">卵とじ親子丼</div>
+            <div class="recipe-time">15分</div>
+          </div>
+          <div class="recipe-card">
+            <div class="recipe-thumb">🍲
+              <div class="recipe-badge">献立に入れる</div>
+            </div>
+            <div class="recipe-name">豚汁</div>
+            <div class="recipe-time">30分</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 最近棚に入れた -->
+      <div class="section" style="margin-top: 22px;">
+        <div class="section-header">
+          <div class="section-title">最近棚に入れた</div>
+          <div class="section-more">もっと見る</div>
+        </div>
+        <div class="hscroll-track">
+          <div class="recipe-card">
+            <div class="recipe-thumb">🫕
+              <div class="recipe-badge">献立に入れる</div>
+            </div>
+            <div class="recipe-name">ビーフシチュー</div>
+            <div class="recipe-time">60分</div>
+          </div>
+          <div class="recipe-card">
+            <div class="recipe-thumb">🍱
+              <div class="recipe-badge">献立に入れる</div>
+            </div>
+            <div class="recipe-name">鶏の照り焼き丼</div>
+            <div class="recipe-time">20分</div>
+          </div>
+          <div class="recipe-card">
+            <div class="recipe-thumb">🥗
+              <div class="recipe-badge">献立に入れる</div>
+            </div>
+            <div class="recipe-name">シーザーサラダ</div>
+            <div class="recipe-time">10分</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 棚をみる -->
+      <div class="shelf-link">
+        <span class="shelf-link-label">棚をみる</span>
+        <span class="shelf-link-arrow">→</span>
+      </div>
+
+    </div>
+
+    <div class="bottom-nav">
+      <div class="nav-item active"><div class="nav-icon">🍽</div><div class="nav-label">献立</div></div>
+      <div class="nav-item"><div class="nav-icon">🔍</div><div class="nav-label">発見</div></div>
+      <div class="nav-item"><div class="nav-icon">👤</div><div class="nav-label">自分</div></div>
+    </div>
+  </div>
+
+  <div class="annotations">
+    <div class="ann-group-title">State Bとの差分</div>
+    <div class="annotation">
+      <div class="ann-dot"></div>
+      <div class="ann-text">「今日」エリアだけが Espresso 背景のカードに切り替わる。それ以外のセクションは State A と同じ。</div>
+    </div>
+    <div class="annotation">
+      <div class="ann-dot gray"></div>
+      <div class="ann-text">今日すでに決まっているので「また作りたい」「最近棚に入れた」は明日以降の参考という位置付けでそのまま表示する。</div>
+    </div>
+  </div>
+</div>
+
+
+<!-- ═════════════════════════════════ State C: 買い出し ═══════════ -->
+<div class="phone-wrap">
+  <div class="phone-label">State C — 買い出しタブ</div>
+  <div class="phone">
+    <div class="status-bar">
+      <span class="status-time">9:41</span>
+      <span class="status-icons">●●● 🔋</span>
+    </div>
+
+    <div class="app-bar">
+      <div class="app-bar-title">献立</div>
+      <div class="app-bar-icon">📅</div>
+    </div>
+
+    <div class="segment-wrapper">
+      <div class="segment">
+        <div class="seg-item">レシピ</div>
+        <div class="seg-item active">買い出し</div>
+      </div>
+    </div>
+
+    <div class="shopping-scope-wrapper">
+      <div class="scope-chip active">今日</div>
+      <div class="scope-chip">今週</div>
+    </div>
+
+    <div class="shopping-section">
+      <div class="shopping-recipe-label">豚バラ白菜の中華炒め</div>
+      <div class="shopping-item">
+        <div class="shop-check"></div>
+        <div class="shop-name">豚バラ肉</div>
+        <div class="shop-amount">200g</div>
+      </div>
+      <div class="shopping-item">
+        <div class="shop-check"></div>
+        <div class="shop-name">白菜</div>
+        <div class="shop-amount">1/4個</div>
+      </div>
+      <div class="shopping-item">
+        <div class="shop-check"></div>
+        <div class="shop-name">にんにく</div>
+        <div class="shop-amount">2かけ</div>
+      </div>
+      <div class="shopping-item">
+        <div class="shop-check"></div>
+        <div class="shop-name">ごま油</div>
+        <div class="shop-amount">大さじ1</div>
+      </div>
+      <div class="shopping-item">
+        <div class="shop-check"></div>
+        <div class="shop-name">豆板醤</div>
+        <div class="shop-amount">小さじ1</div>
+      </div>
+    </div>
+
+    <div class="bottom-nav" style="margin-top: auto;">
+      <div class="nav-item active"><div class="nav-icon">🍽</div><div class="nav-label">献立</div></div>
+      <div class="nav-item"><div class="nav-icon">🔍</div><div class="nav-label">発見</div></div>
+      <div class="nav-item"><div class="nav-icon">👤</div><div class="nav-label">自分</div></div>
+    </div>
+  </div>
+
+  <div class="annotations">
+    <div class="ann-group-title">買い出しタブ — 変更点</div>
+    <div class="annotation">
+      <div class="ann-dot"></div>
+      <div class="ann-text"><strong>今日 / 今週 トグル</strong><span class="badge new">NEW</span> — セグメント上部に小さいピルトグルを追加。デフォルトは「今日」。</div>
+    </div>
+    <div class="annotation">
+      <div class="ann-dot gray"></div>
+      <div class="ann-text"><strong>「今日」ビュー</strong> — 今日の献立に登録されたレシピの材料のみ。リストの上部にレシピ名ラベルを表示。</div>
+    </div>
+    <div class="annotation">
+      <div class="ann-dot gray"></div>
+      <div class="ann-text"><strong>「今週」ビュー</strong> — 今週分の全献立の材料を集約。同じ食材は合算（例: にんにく2かけ＋1かけ＝3かけ）。レシピ名ラベルで区切る。</div>
+    </div>
+    <div class="annotation">
+      <div class="ann-dot gray"></div>
+      <div class="ann-text"><strong>チェック状態の扱い</strong><span class="badge tbd">TBD</span> — 今日と今週でチェック状態を共有するか別管理にするか。別管理の方がシンプル。</div>
+    </div>
+  </div>
+</div>
+
+</body>
+</html>

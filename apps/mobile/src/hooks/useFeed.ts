@@ -10,6 +10,7 @@ export interface FeedItem {
   sourceType: 'youtube' | 'instagram';
   creatorName: string;
   thumbnailUrl: string;
+  cookTimeMinutes: number | null;
   tags: string[];
   publishedAt: string;
 }

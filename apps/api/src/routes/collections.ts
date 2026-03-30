@@ -20,6 +20,39 @@ const reorderSchema = z.object({
   recipeIds: z.array(z.string().uuid()),
 });
 
+// ── Helpers ──────────────────────────────────────────────────────────────────
+
+type SupabaseClient = ReturnType<typeof createAdminClient>;
+
+/** どのコレクションにも属していないレシピを返す */
+async function getUncategorizedRecipes(supabase: SupabaseClient, userId: string) {
+  const { data: colRows } = await supabase
+    .from('collections')
+    .select('id')
+    .eq('user_id', userId);
+
+  const colIds = (colRows ?? []).map((c) => c.id);
+
+  const { data: allRecipes } = await supabase
+    .from('recipes')
+    .select('id, thumbnail_url')
+    .eq('user_id', userId)
+    .order('created_at', { ascending: false });
+
+  if (!allRecipes?.length) return [];
+
+  let categorizedIds = new Set<string>();
+  if (colIds.length > 0) {
+    const { data: crRows } = await supabase
+      .from('collection_recipes')
+      .select('recipe_id')
+      .in('collection_id', colIds);
+    categorizedIds = new Set((crRows ?? []).map((r) => r.recipe_id));
+  }
+
+  return allRecipes.filter((r) => !categorizedIds.has(r.id));
+}
+
 // GET /api/collections
 collectionsRoute.get('/', async (c) => {
   const userId = c.get('userId') as string;
@@ -65,7 +98,107 @@ collectionsRoute.get('/', async (c) => {
     };
   });
 
+  // 未分類レシピがあれば末尾に仮想コレクションとして追加
+  const uncategorized = await getUncategorizedRecipes(supabase, userId);
+  if (uncategorized.length > 0) {
+    enriched.push({
+      id: 'uncategorized',
+      name: '未分類',
+      is_auto: true,
+      created_at: '',
+      user_id: userId,
+      recipe_count: uncategorized.length,
+      preview_thumbnails: uncategorized
+        .slice(0, 4)
+        .map((r) => r.thumbnail_url)
+        .filter((u): u is string => Boolean(u)),
+    });
+  }
+
   return c.json({ success: true, data: enriched });
+});
+
+// GET /api/collections/uncategorized — 仮想コレクション（どこにも属さないレシピ）
+// NOTE: /:id より前に定義しないと 'uncategorized' がパラメータとして扱われる
+collectionsRoute.get('/uncategorized', async (c) => {
+  const userId = c.get('userId') as string;
+  const supabase = createAdminClient();
+
+  const uncategorized = await getUncategorizedRecipes(supabase, userId);
+
+  const { data: recipeDetails } = uncategorized.length > 0
+    ? await supabase
+        .from('recipes')
+        .select('id, title, thumbnail_url, source_type, cook_time_minutes, creator_name')
+        .in('id', uncategorized.map((r) => r.id))
+        .order('created_at', { ascending: false })
+    : { data: [] };
+
+  return c.json({
+    success: true,
+    data: {
+      id: 'uncategorized',
+      name: '未分類',
+      is_auto: true,
+      recipe_count: uncategorized.length,
+      preview_thumbnails: uncategorized
+        .slice(0, 4)
+        .map((r) => r.thumbnail_url)
+        .filter((u): u is string => Boolean(u)),
+      recipes: recipeDetails ?? [],
+    },
+  });
+});
+
+// GET /api/collections/:id — コレクション詳細（レシピ一覧付き）
+collectionsRoute.get('/:id', async (c) => {
+  const userId = c.get('userId') as string;
+  const { id } = c.req.param();
+  const supabase = createAdminClient();
+
+  const { data: collection, error } = await supabase
+    .from('collections')
+    .select(`
+      id, name, is_auto, created_at,
+      collection_recipes(
+        position,
+        recipes(id, title, thumbnail_url, source_type, cook_time_minutes, creator_name)
+      )
+    `)
+    .eq('id', id)
+    .eq('user_id', userId)
+    .single();
+
+  if (error || !collection) return c.json({ success: false, error: 'Collection not found' }, 404);
+
+  const collectionRecipes = (collection.collection_recipes ?? []) as Array<{
+    position: number;
+    recipes: {
+      id: string;
+      title: string;
+      thumbnail_url: string | null;
+      source_type: string;
+      cook_time_minutes: number | null;
+      creator_name: string | null;
+    } | null;
+  }>;
+
+  const recipes = collectionRecipes
+    .sort((a, b) => a.position - b.position)
+    .map((cr) => cr.recipes)
+    .filter((r): r is NonNullable<typeof r> => r !== null);
+
+  return c.json({
+    success: true,
+    data: {
+      id: collection.id,
+      name: collection.name,
+      is_auto: collection.is_auto,
+      recipe_count: recipes.length,
+      preview_thumbnails: [],
+      recipes,
+    },
+  });
 });
 
 // POST /api/collections

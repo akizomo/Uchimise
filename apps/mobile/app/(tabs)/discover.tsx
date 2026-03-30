@@ -33,23 +33,18 @@ interface Tag {
 }
 
 const DISCOVER_TAGS: Tag[] = [
-  { key: 'for_you',              label: 'For you',              type: 'normal' },
-  { key: 'さっぱりと',            label: 'さっぱりと',            type: 'normal' },
-  { key: 'しっかり食べたい',       label: 'しっかり食べたい',       type: 'normal' },
-  { key: 'ちょっと特別に',         label: 'ちょっと特別に',         type: 'normal' },
-  { key: '手軽に済ませたい',       label: '手軽に済ませたい',       type: 'normal' },
-  { key: '初めての食材',           label: '初めての食材',           type: 'discover' },
-  { key: '未知の国の料理',         label: '未知の国の料理',         type: 'discover' },
-  { key: '作ったことのない調理法', label: '作ったことのない調理法', type: 'discover' },
-  { key: '今が旬',                label: '今が旬',                type: 'normal' },
-  { key: '週末の昼に',             label: '週末の昼に',             type: 'normal' },
-  { key: '誰かに作りたい',         label: '誰かに作りたい',         type: 'normal' },
+  { key: 'for_you',      label: 'For you',      type: 'normal'   },
+  { key: '毎日食べたい',  label: '毎日食べたい',  type: 'normal'   },
+  { key: 'ちょっと特別に', label: 'ちょっと特別に', type: 'normal'   },
+  { key: '未知の国の料理', label: '未知の国の料理', type: 'discover' },
+  { key: '今が旬',        label: '今が旬',        type: 'normal'   },
 ];
 
 // --- FeedCard ---
 
 interface FeedCardProps {
   title: string;
+  cookTimeMinutes?: number | null;
   thumbnailUrl?: string | null;
   isFirstChallenge?: boolean;
   isSaved?: boolean;
@@ -57,7 +52,7 @@ interface FeedCardProps {
   onSavePress?: () => void;
 }
 
-function FeedCard({ title, thumbnailUrl, isFirstChallenge, isSaved, onPress, onSavePress }: FeedCardProps) {
+function FeedCard({ title, cookTimeMinutes, thumbnailUrl, isFirstChallenge, isSaved, onPress, onSavePress }: FeedCardProps) {
   return (
     <Pressable style={styles.feedCard} onPress={onPress}>
       <View style={styles.feedCardImageContainer}>
@@ -89,6 +84,9 @@ function FeedCard({ title, thumbnailUrl, isFirstChallenge, isSaved, onPress, onS
 
       <View style={styles.feedCardFooter}>
         <Text style={styles.feedCardTitle} numberOfLines={2}>{title}</Text>
+        {cookTimeMinutes != null && (
+          <Text style={styles.feedCardMeta}>{cookTimeMinutes}分</Text>
+        )}
       </View>
     </Pressable>
   );
@@ -198,8 +196,8 @@ export default function DiscoverScreen() {
           <View style={styles.emptyState}>
             <Text style={[textStyle.body, { color: theme.labelTertiary, textAlign: 'center' }]}>
               {selectedTag !== 'for_you'
-                ? `「${selectedTagLabel}」に合うレシピが見つかりませんでした。別の言葉で探してみてください。`
-                : 'まだ棚が空です。SNSで見つけたレシピを、ここに並べてみませんか。'}
+                ? `「${selectedTagLabel}」に合うレシピが見つかりませんでした。別のタグを試してみてください。`
+                : 'あなたの棚、少しずつ充実させていきましょう。レシピを保存するほど、あなたらしい棚になっていきます。'}
             </Text>
           </View>
         ) : (
@@ -209,6 +207,7 @@ export default function DiscoverScreen() {
                 <FeedCard
                   key={item.id}
                   title={item.title}
+                  cookTimeMinutes={item.cookTimeMinutes}
                   thumbnailUrl={item.thumbnailUrl}
                   onPress={() => router.push(`/feed/${item.id}`)}
                   onSavePress={() =>
@@ -337,6 +336,12 @@ const styles = StyleSheet.create({
     color: colors.espresso,
     fontWeight: '500',
     fontSize: 13,
+  },
+  feedCardMeta: {
+    ...textStyle.bodySm,
+    color: colors.walnut,
+    fontSize: 11,
+    marginTop: 2,
   },
   loadingMore: {
     paddingVertical: spacing.xl,

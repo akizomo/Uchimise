@@ -6,6 +6,8 @@ export interface YouTubeChannelConfig {
   tags: string[];
   maxResults: number;
   active: boolean;
+  maxDurationMinutes?: number;
+  includeEvergreen?: boolean;
 }
 
 export interface InstagramChannelConfig {

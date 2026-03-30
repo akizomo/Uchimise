@@ -1,14 +1,20 @@
 {
   "_comment": "発見フィード ソースチャンネルマスター — discovery_feed_sources.md 準拠",
-  "_lastUpdated": "2026-03-18",
-  "_tagNote": "tags配列はUIタグ（discover.tsx の DISCOVER_TAGS key）と一致させること。ingestion時にfeed_content.tagsに格納される。",
+  "_lastUpdated": "2026-03-23",
+  "_tagNote": "tags配列はUIタグ（discover_tags.json）と内部タグの両方を含む。UIタグはfeed_content.tagsに格納されフィルタリングに使用される。内部タグ（時短・今日作れそう等）は将来の絞り込みのために残す。",
+  "_fieldDocs": {
+    "maxDurationMinutes": "duration上限（分）。デフォルト25。発酵・保存食系は45等。videos.list?part=contentDetailsで取得。",
+    "includeEvergreen": "trueの場合、published_atの180日フィルターを適用しない。更新頻度が低いが発見価値の高いチャンネルに設定する。",
+    "lang": "コンテンツの主言語。'ja'=日本語（デフォルト・省略可）、'en'=英語。Phase2のLLMプロンプトでlang:'en'を検知した場合は英語キャプションから材料・手順を抽出し、日本語で出力する（UIは常に日本語表示）。",
+    "active": "false=インジェスト対象外。一時停止したいチャンネルに使用。"
+  },
   "youtube": [
     {
       "channelId": "UCW01sMEVYQdhcvkrhbxdBpw",
       "handle": "@ryuji_bazurecipe",
       "name": "料理研究家リュウジのバズレシピ",
       "pattern": "D",
-      "tags": ["時短", "今日作れそう", "おつまみ", "手軽に済ませたい", "しっかり食べたい"],
+      "tags": ["毎日食べたい", "時短", "今日作れそう", "おつまみ", "手軽に済ませたい", "しっかり食べたい"],
       "maxResults": 5,
       "active": true
     },
@@ -35,7 +41,7 @@
       "handle": "@nigiricco",
       "name": "にぎりっ娘。",
       "pattern": "D",
-      "tags": ["作り置き", "時短", "手軽に済ませたい"],
+      "tags": ["毎日食べたい", "作り置き", "時短", "手軽に済ませたい"],
       "maxResults": 3,
       "active": true
     },
@@ -53,16 +59,17 @@
       "handle": "@sirogohan",
       "name": "白ごはん.com",
       "pattern": "A",
-      "tags": ["今日作れそう", "ヘルシー", "作り置き", "今が旬", "さっぱりと"],
+      "tags": ["毎日食べたい", "今日作れそう", "ヘルシー", "作り置き", "今が旬", "さっぱりと"],
       "maxResults": 3,
-      "active": true
+      "active": true,
+      "maxDurationMinutes": 30
     },
     {
       "channelId": null,
       "handle": "@arigakaoru",
       "name": "有賀薫",
       "pattern": "A",
-      "tags": ["今日作れそう", "ヘルシー", "今が旬", "さっぱりと"],
+      "tags": ["毎日食べたい", "今日作れそう", "ヘルシー", "今が旬", "さっぱりと"],
       "maxResults": 2,
       "active": true
     },
@@ -80,9 +87,10 @@
       "handle": "@nhk_kyounoryouri",
       "name": "NHKきょうの料理 公式",
       "pattern": "A",
-      "tags": ["今日作れそう", "ヘルシー", "週末向け", "今が旬", "週末の昼に", "さっぱりと"],
+      "tags": ["毎日食べたい", "今日作れそう", "ヘルシー", "週末向け", "今が旬", "週末の昼に", "さっぱりと"],
       "maxResults": 2,
-      "active": true
+      "active": true,
+      "maxDurationMinutes": 30
     },
     {
       "channelId": null,
@@ -100,16 +108,20 @@
       "pattern": "B",
       "tags": ["台湾家庭料理", "週末向け", "未知の国の料理", "初めての食材", "ちょっと特別に", "週末の昼に"],
       "maxResults": 2,
-      "active": true
+      "active": true,
+      "maxDurationMinutes": 30,
+      "includeEvergreen": true
     },
     {
-      "channelId": null,
-      "handle": "@amazingembassycooking",
-      "name": "大使館シェフのおいしいレシピ",
+      "channelId": "UCvUUrVSUnqdwFW7d-YdvMgw",
+      "handle": "@bs4kitchen",
+      "name": "BS4 Kitchen（大使館シェフのおいしいレシピ他）",
       "pattern": "B",
       "tags": ["中東の食卓", "ヨーロッパ家庭料理", "ラテン料理", "東南アジアの食卓", "週末向け", "未知の国の料理", "初めての食材", "ちょっと特別に", "週末の昼に"],
       "maxResults": 3,
-      "active": true
+      "active": true,
+      "maxDurationMinutes": 30,
+      "includeEvergreen": true
     },
     {
       "channelId": null,
@@ -127,7 +139,72 @@
       "pattern": "C",
       "tags": ["作り置き", "週末向け", "作ったことのない調理法", "ちょっと特別に", "週末の昼に"],
       "maxResults": 1,
-      "active": true
+      "active": true,
+      "maxDurationMinutes": 45
+    },
+    {
+      "channelId": "UC9poG8aQWgYvJykq9PXsvoA",
+      "handle": "@fabico0101",
+      "name": "ファビオ飯 / イタリア料理人の世界",
+      "pattern": "B",
+      "tags": ["ヨーロッパ家庭料理", "ちょっと特別に", "週末の昼に", "誰かに作りたい", "初めての食材", "作ったことのない調理法"],
+      "maxResults": 3,
+      "active": true,
+      "_note": "在日イタリア人シェフ。本場イタリア料理を家庭で再現する動画が主軸。119万人登録。"
+    },
+    {
+      "channelId": "UCP2gnyy_-ToZeIDw6qeI6HA",
+      "handle": "@george_cuisine",
+      "name": "George ジョージ吉田",
+      "pattern": "C",
+      "tags": ["ちょっと特別に", "週末の昼に", "誰かに作りたい", "作ったことのない調理法", "しっかり食べたい", "ヨーロッパ家庭料理"],
+      "maxResults": 3,
+      "active": true,
+      "_note": "元星付きフレンチ総料理長。プロの技法を家庭に落とし込む動画。127万人登録。"
+    },
+    {
+      "channelId": "UC_IE1NN9hk4eJbGbad-4LGg",
+      "handle": "@kousei_school",
+      "name": "飲食店独立学校 / こうせい校長",
+      "pattern": "C",
+      "tags": ["作ったことのない調理法", "しっかり食べたい", "週末の昼に", "ちょっと特別に", "今日作れそう"],
+      "maxResults": 3,
+      "active": true,
+      "_note": "飲食店経営者が教えるプロの技法。「いつものごはんを最高に」がコンセプト。100万人登録。"
+    },
+
+    {
+      "channelId": "UCWj_rUMGYCP0DjffybE2nbg",
+      "handle": "@MiddleEats",
+      "name": "Middle Eats",
+      "pattern": "B",
+      "tags": ["中東の食卓", "未知の国の料理", "初めての食材", "ちょっと特別に", "週末の昼に"],
+      "maxResults": 2,
+      "active": true,
+      "lang": "en",
+      "_note": "中東家庭料理専門チャンネル（英語）。レバノン・パレスチナ・トルコ等。レシピ精度が高くPhase2抽出に向く。「中東の食卓」タグのメイン供給源候補。"
+    },
+    {
+      "channelId": "UC54SLBnD5k5U3Q6N__UjbAw",
+      "handle": "@ChineseCookingDemystified",
+      "name": "Chinese Cooking Demystified",
+      "pattern": "B",
+      "tags": ["未知の国の料理", "初めての食材", "作ったことのない調理法", "ちょっと特別に", "週末の昼に"],
+      "maxResults": 2,
+      "active": true,
+      "lang": "en",
+      "_note": "中国地方料理の本格解説チャンネル（英語）。四川・広東・上海等の地域料理を丁寧に解説。「未知の国の料理」タグの深みを増す。"
+    },
+    {
+      "channelId": null,
+      "handle": "@maangchi",
+      "name": "Maangchi",
+      "pattern": "B",
+      "tags": ["韓国料理", "未知の国の料理", "初めての食材", "ちょっと特別に", "週末の昼に"],
+      "maxResults": 2,
+      "active": true,
+      "lang": "en",
+      "_note": "韓国家庭料理の世界的チャンネル（英語）。625万人登録。コウケンテツと棲み分け: コウケンテツ→日本語・家庭寄り、Maangchi→英語・本場感・深掘り。"
     }
   ],
   "instagram": [
@@ -135,7 +212,7 @@
       "username": "israbonita",
       "name": "mariko",
       "pattern": "D",
-      "tags": ["時短", "今日作れそう", "ヘルシー", "手軽に済ませたい", "さっぱりと"],
+      "tags": ["毎日食べたい", "時短", "今日作れそう", "ヘルシー", "手軽に済ませたい", "さっぱりと"],
       "active": true,
       "_note": "Instagram Graph API requires Business/Creator account approval. Verify access before enabling."
     },
@@ -143,7 +220,7 @@
       "username": "mtmtharb",
       "name": "まみ",
       "pattern": "D",
-      "tags": ["時短", "今日作れそう", "手軽に済ませたい"],
+      "tags": ["毎日食べたい", "時短", "今日作れそう", "手軽に済ませたい"],
       "active": true,
       "_note": "Instagram Graph API requires Business/Creator account approval."
     },
@@ -151,7 +228,7 @@
       "username": "rinaty_cooking",
       "name": "りなてぃ",
       "pattern": "D",
-      "tags": ["作り置き", "週末向け", "手軽に済ませたい", "週末の昼に"],
+      "tags": ["毎日食べたい", "作り置き", "週末向け", "手軽に済ませたい", "週末の昼に"],
       "active": true,
       "_note": "Instagram Graph API requires Business/Creator account approval."
     },
