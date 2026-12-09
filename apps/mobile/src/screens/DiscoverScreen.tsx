@@ -1,152 +1,173 @@
 import React, { useState } from 'react';
 import {
-  StyleSheet,
-  View,
-  ScrollView,
-  Text,
   ActivityIndicator,
   Pressable,
+  SafeAreaView,
+  ScrollView,
+  StyleSheet,
+  Text,
+  View,
 } from 'react-native';
-import { colors, spacing } from '@uchimise/tokens';
+import { useRouter } from 'expo-router';
+
+import { colors, spacing, textStyle } from '@uchimise/tokens';
+import { useTheme } from '@uchimise/ui';
+
 import type { ThemeKey, CuratedItem } from '../types/discovery';
 import { useDiscovery } from '../hooks/useDiscovery';
+import { useAuth } from '../hooks/useAuth';
 import { ThemeTabBar } from '../components/discovery/ThemeTabBar';
 import { CuratedGrid } from '../components/discovery/CuratedGrid';
 import { ForYouGate } from '../components/discovery/ForYouGate';
 
-/**
- * 発見タブスクリーン
- * 編集キュレーション（有限グリッド）を表示
- */
-export function DiscoverScreen(): JSX.Element {
+function SearchBar() {
+  return (
+    <Pressable
+      style={styles.searchBar}
+      onPress={() => { /* TODO: 全画面検索へ遷移 */ }}
+      accessibilityRole="search"
+      accessibilityLabel="レシピ・食材・気分で探す"
+    >
+      <Text style={styles.searchPlaceholder}>レシピ・食材・気分で探す</Text>
+    </Pressable>
+  );
+}
+
+export function DiscoverScreen() {
+  const router = useRouter();
+  const theme = useTheme();
+  const { session } = useAuth();
   const [selectedTheme, setSelectedTheme] = useState<ThemeKey | 'for_you'>('seasonal');
   const { themes, weekLabel, isLoading, error, refetch } = useDiscovery();
 
-  // 仮の Premium フラグ（Phase B で実装）
-  const isPremium = false;
+  const isPremium = session?.user?.user_metadata?.trial_started_at != null;
 
-  const selectedThemeContent = themes.find(t => t.theme === selectedTheme);
-
-  // For You タブを選択した場合
-  if (selectedTheme === 'for_you') {
-    return (
-      <View style={styles.container}>
-        <ThemeTabBar
-          selectedTheme={selectedTheme}
-          onSelect={setSelectedTheme}
-          isPremium={isPremium}
-        />
-        <ScrollView style={styles.contentContainer}>
-          <ForYouGate
-            onPressCTA={() => {
-              // Phase B で Premium 移行フロー実装
-            }}
-          />
-        </ScrollView>
-      </View>
-    );
+  function handlePressItem(item: CuratedItem) {
+    router.push(`/feed/${item.feedContentId}`);
   }
 
-  // エラー表示
-  if (error && !isLoading) {
-    return (
-      <View style={styles.container}>
-        <ThemeTabBar
-          selectedTheme={selectedTheme}
-          onSelect={setSelectedTheme}
-          isPremium={isPremium}
-        />
-        <ScrollView style={styles.contentContainer}>
-          <View style={styles.errorContainer}>
-            <Text style={styles.errorText}>
-              読み込みエラーが発生しました。
-            </Text>
-            <Pressable
-              style={styles.retryButton}
-              onPress={() => refetch()}
-            >
-              <Text style={styles.retryButtonText}>もう一度試す</Text>
-            </Pressable>
-          </View>
-        </ScrollView>
-      </View>
-    );
+  function handlePressBookmark(item: CuratedItem) {
+    router.push(`/(modal)/extract?url=${encodeURIComponent(item.sourceUrl)}`);
   }
 
-  // ローディング表示
-  if (isLoading) {
-    return (
-      <View style={styles.container}>
-        <ThemeTabBar
-          selectedTheme={selectedTheme}
-          onSelect={setSelectedTheme}
-          isPremium={isPremium}
-        />
-        <View style={styles.loadingContainer}>
-          <ActivityIndicator size="large" color={colors.espresso} />
-        </View>
-      </View>
-    );
+  function handleForYouCTA() {
+    router.push('/(onboarding)/premium');
   }
 
-  // コンテンツ表示
-  return (
-    <View style={styles.container}>
+  const header = (
+    <>
+      <SearchBar />
       <ThemeTabBar
         selectedTheme={selectedTheme}
         onSelect={setSelectedTheme}
         isPremium={isPremium}
       />
-      <ScrollView style={styles.contentContainer}>
+    </>
+  );
+
+  if (selectedTheme === 'for_you') {
+    return (
+      <SafeAreaView style={[styles.container, { backgroundColor: theme.bgPage }]}>
+        {header}
+        <ScrollView style={styles.content}>
+          <ForYouGate onPressCTA={handleForYouCTA} />
+        </ScrollView>
+      </SafeAreaView>
+    );
+  }
+
+  if (isLoading) {
+    return (
+      <SafeAreaView style={[styles.container, { backgroundColor: theme.bgPage }]}>
+        {header}
+        <View style={styles.centered}>
+          <ActivityIndicator size="large" color={colors.espresso} />
+        </View>
+      </SafeAreaView>
+    );
+  }
+
+  if (error) {
+    return (
+      <SafeAreaView style={[styles.container, { backgroundColor: theme.bgPage }]}>
+        {header}
+        <ScrollView style={styles.content}>
+          <View style={styles.stateContainer}>
+            <Text style={[textStyle.bodySm, styles.errorText]}>
+              読み込めませんでした。接続を確認して、もう一度試してみてください。
+            </Text>
+            <Pressable style={styles.retryButton} onPress={() => refetch()}>
+              <Text style={styles.retryButtonText}>もう一度試す</Text>
+            </Pressable>
+          </View>
+        </ScrollView>
+      </SafeAreaView>
+    );
+  }
+
+  const selectedThemeContent = themes.find(t => t.theme === selectedTheme);
+
+  return (
+    <SafeAreaView style={[styles.container, { backgroundColor: theme.bgPage }]}>
+      {header}
+      <ScrollView style={styles.content}>
         {selectedThemeContent ? (
           <CuratedGrid
             items={selectedThemeContent.items}
             theme={selectedThemeContent.theme}
             weekLabel={weekLabel}
-            onPressItem={(item: CuratedItem) => {
-              // Phase B で詳細画面遷移実装
-              console.log('Recipe details:', item);
-            }}
-            onPressBookmark={(item: CuratedItem) => {
-              // Phase B でブックマーク機能実装
-              console.log('Bookmark:', item);
-            }}
+            onPressItem={handlePressItem}
+            onPressBookmark={handlePressBookmark}
           />
         ) : (
-          <View style={styles.emptyContainer}>
-            <Text style={styles.emptyText}>
+          <View style={styles.stateContainer}>
+            <Text style={[textStyle.bodySm, { color: colors.walnut, textAlign: 'center' }]}>
               このテーマのコンテンツが見つかりません。
             </Text>
           </View>
         )}
       </ScrollView>
-    </View>
+    </SafeAreaView>
   );
 }
 
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: colors.cream,
   },
-  contentContainer: {
+  searchBar: {
+    marginHorizontal: spacing.xl,
+    marginTop: spacing.md,
+    marginBottom: spacing.sm,
+    height: 36,
+    borderRadius: 8,
+    borderWidth: 0.5,
+    borderColor: colors.honey,
+    backgroundColor: colors.cream,
+    justifyContent: 'center',
+    paddingHorizontal: spacing.md,
+  },
+  searchPlaceholder: {
+    ...textStyle.bodySm,
+    color: colors.mist,
+  },
+  content: {
     flex: 1,
   },
-  loadingContainer: {
+  centered: {
     flex: 1,
     justifyContent: 'center',
     alignItems: 'center',
   },
-  errorContainer: {
+  stateContainer: {
     paddingHorizontal: spacing.lg,
-    paddingVertical: spacing.xl,
+    paddingVertical: spacing.xxl,
     alignItems: 'center',
   },
   errorText: {
-    fontSize: 13,
-    color: colors.espresso,
-    marginBottom: spacing.md,
+    color: colors.walnut,
     textAlign: 'center',
+    marginBottom: spacing.md,
   },
   retryButton: {
     paddingHorizontal: spacing.md,
@@ -158,15 +179,5 @@ const styles = StyleSheet.create({
     fontSize: 12,
     fontWeight: '600',
     color: colors.cream,
-  },
-  emptyContainer: {
-    paddingHorizontal: spacing.lg,
-    paddingVertical: spacing.xl,
-    alignItems: 'center',
-  },
-  emptyText: {
-    fontSize: 13,
-    color: colors.walnut,
-    textAlign: 'center',
   },
 });
